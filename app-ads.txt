@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teobaldo Tech | Central de Aplicativos e Sites</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131b2e;
+      --primary: #00e5ff;
+      --primary-dark: #00b8cc;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.6; }
+
+    header {
+      background: linear-gradient(180deg, #111827 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+    }
+
+    header h1 { font-size: 2.1rem; color: var(--primary); }
+    header p { color: var(--text-muted); max-width: 620px; margin: 0.6rem auto 1.4rem; }
+
+    .top-controls {
+      display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;
+    }
+
+    .filter-btn, .toggle-host-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.55rem 1.15rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+
+    .filter-btn.active, .filter-btn:hover { background: var(--primary); color: #000; font-weight: 600; }
+    .toggle-host-btn { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+    .toggle-host-btn:hover { background: rgba(0, 229, 255, 0.12); }
+
+    main { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+
+    /* Sessão de Hospedagem */
+    .host-section {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .host-section.open { display: block; }
+    .host-section h2 { color: var(--primary); margin-bottom: 0.4rem; font-size: 1.35rem; }
+    .host-section p.subtitle { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .form-group label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+    .form-group input, .form-group textarea, .form-group select {
+      background: #090d16;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--primary);
+    }
+
+    .checkbox-group { display: flex; gap: 1.25rem; align-items: center; padding-top: 0.4rem; }
+    .checkbox-group label { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; color: var(--text); font-weight: normal; }
+
+    .host-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem; }
+
+    .code-output {
+      display: none;
+      margin-top: 1.25rem;
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .code-output pre {
+      color: #34d399;
+      font-family: monospace;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Grade de Apps */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.5rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--primary); }
+
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .card-info { display: flex; align-items: center; gap: 1rem; }
+    .app-icon {
+      width: 50px; height: 50px; border-radius: 12px;
+      background: #1e293b; display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+    }
+    .app-title h3 { font-size: 1.15rem; }
+    .app-version { font-size: 0.8rem; color: var(--text-muted); }
+
+    .delete-btn {
+      background: transparent; border: none; color: var(--danger);
+      cursor: pointer; font-size: 0.85rem; padding: 0.25rem 0.5rem;
+    }
+
+    .badges { display: flex; gap: 0.5rem; margin-bottom: 0.85rem; flex-wrap: wrap; }
+    .badge { font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 6px; font-weight: 600; }
+    .badge.web { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .badge.win { background: rgba(0, 120, 212, 0.2); color: #60a5fa; }
+    .badge.android { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    .card p { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 1.15rem; }
+
+    .hash-box {
+      background: #090d16; padding: 0.5rem; border-radius: 6px;
+      font-family: monospace; font-size: 0.75rem; color: var(--text-muted);
+      word-break: break-all; margin-bottom: 1.25rem; border: 1px solid var(--border);
+    }
+
+    .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .btn {
+      flex: 1; text-align: center; text-decoration: none; padding: 0.65rem 1rem;
+      border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: none;
+    }
+    .btn-primary { background: var(--primary); color: #000; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #1e293b; color: var(--text); }
+    .btn-secondary:hover { background: #334155; }
+
+    footer {
+      text-align: center; padding: 2.5rem 1.5rem; margin-top: 3rem;
+      border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.85rem;
+    }
+    footer a { color: var(--primary); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Teobaldo Tech | Central de Apps e Sites</h1>
+    <p>Hospedagem de Progressive Web Apps (PWAs), projetos web e instaladores verificados com SHA-256.</p>
+    <div class="top-controls">
+      <button class="filter-btn active" onclick="filterApps('all', this)">Todos</button>
+      <button class="filter-btn" onclick="filterApps('web', this)">Web / Site</button>
+      <button class="filter-btn" onclick="filterApps('win', this)">Windows (MSIX)</button>
+      <button class="filter-btn" onclick="filterApps('android', this)">Android</button>
+      <button class="toggle-host-btn" onclick="toggleHostPanel()">+ Hospedar Novo Site / App</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Sessão de Hospedagem de Novo Site / App -->
+    <section class="host-section" id="host-section">
+      <h2>Hospedar Novo Site ou Aplicativo</h2>
+      <p class="subtitle">Adicione um novo projeto ao painel abaixo e gere o código JSON pronto para salvar permanentemente no seu repositório.</p>
+
+      <form id="host-form" onsubmit="addNewSite(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="app-name">Nome do Site ou App *</label>
+            <input type="text" id="app-name" placeholder="Ex: Dispositivo Tech" required>
+          </div>
+          <div class="form-group">
+            <label for="app-version">Versão / Tamanho</label>
+            <input type="text" id="app-version" placeholder="Ex: v1.0 • Web App" value="v1.0 • Web App">
+          </div>
+          <div class="form-group">
+            <label for="app-icon">Ícone (Emoji)</label>
+            <input type="text" id="app-icon" placeholder="Ex: 🚀" value="🌐" maxlength="4">
+          </div>
+          <div class="form-group">
+            <label>Plataformas Suportadas *</label>
+            <div class="checkbox-group">
+              <label><input type="checkbox" name="platform" value="web" checked> Web / PWA</label>
+              <label><input type="checkbox" name="platform" value="win"> Windows</label>
+              <label><input type="checkbox" name="platform" value="android"> Android</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="web-url">URL do Site / Pasta Hospedada *</label>
+            <input type="text" id="web-url" placeholder="Ex: ./apps/dispositivo-tech/index.html ou https://..." required>
+          </div>
+          <div class="form-group">
+            <label for="download-url">URL do Instalador (Opcional)</label>
+            <input type="text" id="download-url" placeholder="Ex: ./releases/app.msixbundle">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="app-desc">Descrição do Projeto *</label>
+          <textarea id="app-desc" rows="2" placeholder="Descreva as principais funcionalidades do site ou aplicativo..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="app-sha">Hash SHA-256 (Opcional)</label>
+          <input type="text" id="app-sha" placeholder="Cole aqui o conteúdo do SHA256SUMS.txt (opcional)">
+        </div>
+
+        <div class="host-actions">
+          <button type="submit" class="btn btn-primary" style="max-width: 240px;">Publicar no Painel</button>
+          <button type="button" class="btn btn-secondary" style="max-width: 220px;" onclick="exportConfig()">Copiar Código JSON</button>
+        </div>
+      </form>
+
+      <div class="code-output" id="code-output">
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.5rem;">Copie e substitua o array <code>defaultApps</code> no seu arquivo <code>index.html</code> antes de fazer commit no GitHub:</p>
+        <pre id="json-preview"></pre>
+      </div>
+    </section>
+
+    <!-- Vitrine de Apps e Sites -->
+    <div class="grid" id="app-grid"></div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Teobaldo Tech • <a href="https://github.com/teobaldotech" target="_blank">github.com/teobaldotech</a></p>
+  </footer>
+
+  <script>
+    const defaultApps = [
+      {
+        id: 1,
+        name: "NeonAV Secure PRO ULTRA",
+        version: "v2.0 • 14.2 MB",
+        icon: "🛡️",
+        platforms: ["web", "win"],
+        description: "Utilitário de verificação heurística e proteção web com suporte offline e painel de diagnóstico.",
+        sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        webUrl: "./apps/neonav/index.html",
+        downloadUrl: "./releases/NeonAV_Secure_PRO_ULTRA_2.0.msixbundle",
+        custom: false
+      },
+      {
+        id: 2,
+        name: "Corretor Inteligente PRO ULTRA",
+        version: "v1.5 • 8.4 MB",
+        icon: "✍️",
+        platforms: ["web", "win"],
+        description: "Revisor gramatical e ortográfico com análise contextual, histórico local e síntese de voz.",
+        sha256: "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+        webUrl: "./apps/corretor/index.html",
+        downloadUrl: "./releases/Corretor_Inteligente_PRO.msixbundle",
+        custom: false
+      },
+      {
+        id: 3,
+        name: "Dispositivo Tech",
+        version: "v1.0 • Web App",
+        icon: "💻",
+        platforms: ["web"],
+        description: "Diagnóstico completo de hardware, navegador, GPU e recursos do sistema em tempo real.",
+        sha256: "",
+        webUrl: "./apps/dispositivo-tech/index.html",
+        downloadUrl: "",
+        custom: false
+      }
+    ];
+
+    let apps = JSON.parse(localStorage.getItem('teobaldo_hosted_apps')) || [...defaultApps];
+    let currentFilter = 'all';
+
+    function toggleHostPanel() {
+      document.getElementById('host-section').classList.toggle('open');
+    }
+
+    function addNewSite(event) {
+      event.preventDefault();
+
+      const platforms = Array.from(document.querySelectorAll('input[name="platform"]:checked')).map(el => el.value);
+      if (platforms.length === 0) {
+        alert("Selecione pelo menos uma plataforma.");
+        return;
+      }
+
+      const newEntry = {
+        id: Date.now(),
+        name: document.getElementById('app-name').value.trim(),
+        version: document.getElementById('app-version').value.trim() || "v1.0",
+        icon: document.getElementById('app-icon').value.trim() || "🌐",
+        platforms: platforms,
+        description: document.getElementById('app-desc').value.trim(),
+        sha256: document.getElementById('app-sha').value.trim(),
+        webUrl: document.getElementById('web-url').value.trim(),
+        downloadUrl: document.getElementById('download-url').value.trim(),
+        custom: true
+      };
+
+      apps.unshift(newEntry);
+      localStorage.setItem('teobaldo_hosted_apps', JSON.stringify(apps));
+      document.getElementById('host-form').reset();
+      renderApps(currentFilter);
+      exportConfig();
+    }
+
+    function removeCustomApp(id) {
+      apps = apps.filter(app => app.id !== id);
+      localStorage.setItem('teobaldo_hosted_apps', JSON.stringify(apps));
+      renderApps(currentFilter);
+    }
+
+    function exportConfig() {
+      const outputBox = document.getElementById('code-output');
+      const preview = document.getElementById('json-preview');
+      const cleanList = apps.map(({ custom, ...rest }) => rest);
+      preview.textContent = "const defaultApps = " + JSON.stringify(cleanList, null, 2) + ";";
+      outputBox.style.display = 'block';
+      navigator.clipboard?.writeText(preview.textContent);
+    }
+
+    function renderApps(filter = 'all') {
+      currentFilter = filter;
+      const grid = document.getElementById('app-grid');
+      grid.innerHTML = '';
+
+      const filtered = filter === 'all' ? apps : apps.filter(app => app.platforms.includes(filter));
+
+      filtered.forEach(app => {
+        const badgesHtml = app.platforms.map(p => {
+          if (p === 'web') return '<span class="badge web">Web / PWA</span>';
+          if (p === 'win') return '<span class="badge win">Windows 10/11</span>';
+          if (p === 'android') return '<span class="badge android">Android</span>';
+          return '';
+        }).join('');
+
+        const hashHtml = app.sha256
+          ? `<div class="hash-box"><strong>SHA-256:</strong> ${app.sha256}</div>`
+          : '';
+
+        const downloadBtn = app.downloadUrl
+          ? `<a href="${app.downloadUrl}" class="btn btn-secondary" download>Baixar Pacote</a>`
+          : '';
+
+        const deleteBtn = app.custom
+          ? `<button class="delete-btn" onclick="removeCustomApp(${app.id})" title="Remover item local">Excluir</button>`
+          : '';
+
+        grid.innerHTML += `
+          <article class="card">
+            <div>
+              <div class="card-header">
+                <div class="card-info">
+                  <div class="app-icon">${app.icon}</div>
+                  <div class="app-title">
+                    <h3>${app.name}</h3>
+                    <span class="app-version">${app.version}</span>
+                  </div>
+                </div>
+                ${deleteBtn}
+              </div>
+              <div class="badges">${badgesHtml}</div>
+              <p>${app.description}</p>
+              ${hashHtml}
+            </div>
+            <div class="actions">
+              <a href="${app.webUrl}" class="btn btn-primary" target="_blank">Acessar Site / App</a>
+              ${downloadBtn}
+            </div>
+          </article>
+        `;
+      });
+    }
+
+    function filterApps(category, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderApps(category);
+    }
+
+    renderApps();
+  </script>
+</body>
+</html>
