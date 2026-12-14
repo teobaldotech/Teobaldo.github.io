@@ -10,6 +10,7 @@
 :root{
   --bg:#0b0f19;
   --surface:#131b2e;
+  --surface-2:#090d16;
   --primary:#00e5ff;
   --primary-dark:#00b8cc;
   --danger:#ef4444;
@@ -23,12 +24,13 @@
   margin:0;
   padding:0;
   box-sizing:border-box;
-  font-family:"Segoe UI",sans-serif;
+  font-family:"Segoe UI",system-ui,sans-serif;
 }
 
 body{
   background:var(--bg);
   color:var(--text);
+  line-height:1.5;
 }
 
 header{
@@ -39,6 +41,11 @@ header{
 
 header h1{
   color:var(--primary);
+  margin-bottom:.25rem;
+}
+
+header p{
+  color:var(--text-muted);
 }
 
 main{
@@ -55,9 +62,20 @@ main{
   margin-bottom:2rem;
 }
 
+.host-section h2{
+  margin-bottom:1rem;
+  font-size:1.25rem;
+}
+
+#host-form{
+  display:flex;
+  flex-direction:column;
+  gap:1rem;
+}
+
 .form-grid{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
   gap:1rem;
 }
 
@@ -67,21 +85,61 @@ main{
   gap:.4rem;
 }
 
+label{
+  font-size:.9rem;
+  color:var(--text-muted);
+}
+
 input,
 textarea{
   padding:.8rem;
   border-radius:8px;
   border:1px solid var(--border);
-  background:#090d16;
+  background:var(--surface-2);
   color:var(--text);
+  font-size:.95rem;
+}
+
+input:focus,
+textarea:focus{
+  outline:none;
+  border-color:var(--primary);
+}
+
+textarea{
+  min-height:80px;
+  resize:vertical;
+}
+
+.form-actions{
+  display:flex;
+  gap:.75rem;
+  flex-wrap:wrap;
+  margin-top:.25rem;
 }
 
 .btn{
-  padding:.8rem 1rem;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.4rem;
+  padding:.75rem 1.1rem;
   border:none;
   border-radius:8px;
   cursor:pointer;
   font-weight:600;
+  font-size:.92rem;
+  text-decoration:none;
+  transition:opacity .15s ease,background-color .15s ease;
+}
+
+.btn:hover{
+  opacity:.92;
+}
+
+.btn:disabled{
+  opacity:.55;
+  cursor:not-allowed;
 }
 
 .btn-primary{
@@ -91,7 +149,22 @@ textarea{
 
 .btn-secondary{
   background:#1e293b;
-  color:white;
+  color:var(--text);
+}
+
+.btn-success{
+  background:var(--success);
+  color:#04130d;
+}
+
+.status-msg{
+  font-size:.88rem;
+  color:var(--success);
+  min-height:1.25rem;
+}
+
+.status-msg.error{
+  color:var(--danger);
 }
 
 .grid{
@@ -104,22 +177,36 @@ textarea{
   background:var(--surface);
   border:1px solid var(--border);
   border-radius:12px;
-  padding:1rem;
+  padding:1.1rem;
+  display:flex;
+  flex-direction:column;
+  gap:.75rem;
 }
 
 .card-header{
   display:flex;
   justify-content:space-between;
-  align-items:center;
-  margin-bottom:1rem;
+  align-items:flex-start;
+  gap:.5rem;
+}
+
+.card-header small{
+  color:var(--text-muted);
+}
+
+.card p{
+  color:#cbd5e1;
+  font-size:.95rem;
 }
 
 .hash-box{
-  margin:.7rem 0;
-  padding:.5rem;
-  font-size:.8rem;
+  padding:.55rem .65rem;
+  font-size:.78rem;
   border-radius:6px;
-  background:#090d16;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  color:var(--text-muted);
+  font-family:monospace;
   word-break:break-all;
 }
 
@@ -127,36 +214,71 @@ textarea{
   display:flex;
   gap:.5rem;
   flex-wrap:wrap;
+  margin-top:auto;
+  padding-top:.25rem;
 }
 
 .delete-btn{
   background:none;
-  border:none;
+  border:1px solid transparent;
+  border-radius:6px;
+  padding:.25rem .5rem;
   color:var(--danger);
   cursor:pointer;
+  font-size:.85rem;
+}
+
+.delete-btn:hover{
+  border-color:var(--danger);
 }
 
 .code-output{
   display:none;
-  margin-top:1rem;
+  margin-top:1.25rem;
+  padding-top:1.25rem;
+  border-top:1px solid var(--border);
+}
+
+.code-output h3{
+  margin-bottom:.6rem;
+  font-size:1.05rem;
 }
 
 #json-preview{
   width:100%;
   min-height:220px;
-  background:#090d16;
+  background:var(--surface-2);
   color:#34d399;
   border:1px solid var(--border);
   border-radius:8px;
   padding:1rem;
   font-family:monospace;
+  font-size:.85rem;
+}
+
+.empty-state{
+  text-align:center;
+  color:var(--text-muted);
+  padding:2rem;
+  border:1px dashed var(--border);
+  border-radius:12px;
 }
 
 footer{
-  margin-top:2rem;
+  margin-top:3rem;
   border-top:1px solid var(--border);
   padding:1.5rem;
   text-align:center;
+  color:var(--text-muted);
+}
+
+footer a{
+  color:var(--primary);
+  text-decoration:none;
+}
+
+footer a:hover{
+  text-decoration:underline;
 }
 </style>
 </head>
@@ -171,84 +293,64 @@ footer{
 <main>
 
 <section class="host-section">
+  <h2>Novo Projeto</h2>
 
-<h2>Novo Projeto</h2>
+  <form id="host-form">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="app-name">Nome</label>
+        <input id="app-name" required placeholder="Ex.: Meu PWA">
+      </div>
 
-<form id="host-form">
+      <div class="form-group">
+        <label for="app-version">Versão</label>
+        <input id="app-version" value="v1.0 • Web App">
+      </div>
 
-<div class="form-grid">
+      <div class="form-group">
+        <label for="app-icon">Ícone</label>
+        <input id="app-icon" value="🌐" maxlength="8">
+      </div>
+    </div>
 
-<div class="form-group">
-<label>Nome</label>
-<input id="app-name" required>
-</div>
+    <div class="form-group">
+      <label for="app-desc">Descrição</label>
+      <textarea id="app-desc" required placeholder="Descreva brevemente o projeto..."></textarea>
+    </div>
 
-<div class="form-group">
-<label>Versão</label>
-<input id="app-version" value="v1.0 • Web App">
-</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="web-url">URL do App/Site</label>
+        <input id="web-url" required placeholder="https://... ou ./app/">
+      </div>
 
-<div class="form-group">
-<label>Ícone</label>
-<input id="app-icon" value="🌐">
-</div>
+      <div class="form-group">
+        <label for="download-url">Download (opcional)</label>
+        <input id="download-url" placeholder="https://.../arquivo.apk">
+      </div>
 
-</div>
+      <div class="form-group">
+        <label for="app-sha">SHA256 (opcional)</label>
+        <input id="app-sha" placeholder="Hash do arquivo de download">
+      </div>
+    </div>
 
-<div class="form-group">
-<label>Descrição</label>
-<textarea id="app-desc" required></textarea>
-</div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Publicar</button>
+      <button type="button" class="btn btn-secondary" id="export-btn">Exportar JSON</button>
+      <button type="button" class="btn btn-success" id="zip-btn">📦 Baixar ZIP Local</button>
+    </div>
 
-<div class="form-group">
-<label>URL</label>
-<input id="web-url" required>
-</div>
+    <div class="status-msg" id="status-msg" aria-live="polite"></div>
+  </form>
 
-<div class="form-group">
-<label>Download</label>
-<input id="download-url">
-</div>
-
-<div class="form-group">
-<label>SHA256</label>
-<input id="app-sha">
-</div>
-
-<br>
-
-<button class="btn btn-primary" type="submit">
-Publicar
-</button>
-
-<button
-type="button"
-class="btn btn-secondary"
-onclick="exportConfig()">
-Exportar JSON
-</button>
-
-</form>
-
-<div class="code-output" id="code-output">
-
-<h3>JSON Exportado</h3>
-
-<textarea
-id="json-preview"
-readonly></textarea>
-
-<br><br>
-
-<button
-type="button"
-class="btn btn-secondary"
-onclick="copyJsonManual()">
-📋 Copiar Código
-</button>
-
-</div>
-
+  <div class="code-output" id="code-output">
+    <h3>JSON Exportado</h3>
+    <textarea id="json-preview" readonly></textarea>
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" id="copy-btn">📋 Copiar Código</button>
+    </div>
+  </div>
 </section>
 
 <div id="app-grid" class="grid"></div>
@@ -256,263 +358,349 @@ onclick="copyJsonManual()">
 </main>
 
 <footer>
-
-<p>
-© 2026 Teobaldo Tech •
-<a
-href="https://github.com/teobaldotech"
-target="_blank"
-rel="noopener noreferrer">
-github.com/teobaldotech
-</a>
-</p>
-
+  <p>
+    © 2026 Teobaldo Tech •
+    <a href="https://github.com/teobaldotech" target="_blank" rel="noopener noreferrer">
+      github.com/teobaldotech
+    </a>
+  </p>
 </footer>
 
-<script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
+<script id="app-script">
+const STORAGE_KEY = "teobaldo_hosted_apps";
+
+/* DEFAULT_APPS_START */
 const defaultApps = [
-{
-id:1,
-name:"Dispositivo Tech",
-version:"v1.0",
-icon:"💻",
-description:"Diagnóstico completo do sistema.",
-sha256:"",
-webUrl:"#",
-downloadUrl:"",
-custom:false
-}
+  {
+    id: "default-1",
+    name: "Dispositivo Tech",
+    version: "v1.0",
+    icon: "💻",
+    description: "Diagnóstico completo do sistema.",
+    sha256: "",
+    webUrl: "#",
+    downloadUrl: "",
+    custom: false
+  }
 ];
+/* DEFAULT_APPS_END */
 
-function escapeHtml(text){
-  const div=document.createElement("div");
-  div.textContent=text;
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = String(text ?? "");
   return div.innerHTML;
 }
 
-let apps;
-
-try{
-  apps=JSON.parse(
-    localStorage.getItem("teobaldo_hosted_apps")
-  ) || [...defaultApps];
-}
-catch{
-  apps=[...defaultApps];
+function escapeAttr(text) {
+  return String(text ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
-function saveApps(){
-  try{
-    localStorage.setItem(
-      "teobaldo_hosted_apps",
-      JSON.stringify(apps)
-    );
+function isSafeUrl(url, allowHash = false) {
+  const trimmed = String(url ?? "").trim();
+  if (!trimmed) return false;
+  if (allowHash && trimmed === "#") return true;
+  return (
+    trimmed.startsWith("./") ||
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("http://")
+  );
+}
+
+function setStatus(message, isError = false) {
+  const el = document.getElementById("status-msg");
+  el.textContent = message;
+  el.classList.toggle("error", Boolean(isError));
+}
+
+function loadApps() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [...defaultApps];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [...defaultApps];
+    return parsed;
+  } catch {
+    return [...defaultApps];
   }
-  catch(err){
-    alert("Erro ao salvar.");
+}
+
+let apps = loadApps();
+
+function saveApps() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(apps));
+    return true;
+  } catch {
+    setStatus("Não foi possível salvar no navegador (localStorage cheio ou bloqueado).", true);
+    return false;
   }
 }
 
-document
-.getElementById("host-form")
-.addEventListener("submit",addNewSite);
+document.getElementById("host-form").addEventListener("submit", addNewSite);
+document.getElementById("export-btn").addEventListener("click", exportConfig);
+document.getElementById("zip-btn").addEventListener("click", downloadLocalZip);
+document.getElementById("copy-btn").addEventListener("click", copyJsonManual);
 
-function addNewSite(event){
+document.getElementById("app-grid").addEventListener("click", (event) => {
+  const btn = event.target.closest(".delete-btn");
+  if (!btn) return;
+  const id = btn.dataset.id;
+  if (id) removeCustomApp(id);
+});
 
+function addNewSite(event) {
   event.preventDefault();
 
-  const webUrl =
-    document.getElementById("web-url")
-    .value.trim();
+  const webUrl = document.getElementById("web-url").value.trim();
+  const downloadUrl = document.getElementById("download-url").value.trim();
 
-  if(
-    !webUrl.startsWith("./") &&
-    !webUrl.startsWith("http://") &&
-    !webUrl.startsWith("https://")
-  ){
-    alert("URL inválida.");
+  if (!isSafeUrl(webUrl, false)) {
+    setStatus("URL do app/site inválida. Use https://, http://, / ou ./", true);
+    return;
+  }
+
+  if (downloadUrl && !isSafeUrl(downloadUrl, false)) {
+    setStatus("URL de download inválida. Use https://, http://, / ou ./", true);
     return;
   }
 
   const newEntry = {
-
-    id: crypto.randomUUID(),
-
-    name:
-      document.getElementById("app-name")
-      .value.trim(),
-
-    version:
-      document.getElementById("app-version")
-      .value.trim(),
-
-    icon:
-      document.getElementById("app-icon")
-      .value.trim() || "🌐",
-
-    description:
-      document.getElementById("app-desc")
-      .value.trim(),
-
-    sha256:
-      document.getElementById("app-sha")
-      .value.trim(),
-
+    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+    name: document.getElementById("app-name").value.trim(),
+    version: document.getElementById("app-version").value.trim() || "v1.0",
+    icon: document.getElementById("app-icon").value.trim() || "🌐",
+    description: document.getElementById("app-desc").value.trim(),
+    sha256: document.getElementById("app-sha").value.trim(),
     webUrl,
-
-    downloadUrl:
-      document.getElementById("download-url")
-      .value.trim(),
-
-    custom:true
+    downloadUrl,
+    custom: true
   };
 
   apps.unshift(newEntry);
 
-  saveApps();
-
-  renderApps();
-
-  event.target.reset();
-
-  document.getElementById("app-icon").value="🌐";
-  document.getElementById("app-version").value=
-  "v1.0 • Web App";
+  if (saveApps()) {
+    renderApps();
+    event.target.reset();
+    document.getElementById("app-icon").value = "🌐";
+    document.getElementById("app-version").value = "v1.0 • Web App";
+    setStatus(`Projeto "${newEntry.name}" publicado com sucesso.`);
+  }
 }
 
-function removeCustomApp(id){
-
-  apps=apps.filter(app => {
-
-    if(app.id===id && app.custom){
-      return false;
-    }
-
-    return true;
-  });
-
-  saveApps();
-
-  renderApps();
+function removeCustomApp(id) {
+  apps = apps.filter((app) => !(String(app.id) === String(id) && app.custom));
+  if (saveApps()) {
+    renderApps();
+    setStatus("Projeto personalizado removido.");
+  }
 }
 
-function renderApps(){
+function renderApps() {
+  const grid = document.getElementById("app-grid");
 
-  const grid =
-    document.getElementById("app-grid");
+  if (!apps.length) {
+    grid.innerHTML = `<div class="empty-state">Nenhum projeto cadastrado no momento.</div>`;
+    return;
+  }
 
-  grid.innerHTML="";
+  grid.innerHTML = apps
+    .map((app) => {
+      const safeWebUrl = isSafeUrl(app.webUrl, true) ? app.webUrl.trim() : "#";
+      const hasDownload = isSafeUrl(app.downloadUrl, false);
+      const safeDownloadUrl = hasDownload ? app.downloadUrl.trim() : "";
 
-  apps.forEach(app=>{
+      return `
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <strong>${escapeHtml(app.icon)} ${escapeHtml(app.name)}</strong><br>
+            <small>${escapeHtml(app.version)}</small>
+          </div>
 
-    grid.innerHTML += `
-    <article class="card">
-
-      <div class="card-header">
-
-        <div>
-          <strong>${escapeHtml(app.icon)} ${escapeHtml(app.name)}</strong><br>
-          <small>${escapeHtml(app.version)}</small>
+          ${
+            app.custom
+              ? `<button type="button" class="delete-btn" data-id="${escapeAttr(app.id)}">
+                   Excluir
+                 </button>`
+              : ""
+          }
         </div>
 
+        <p>${escapeHtml(app.description)}</p>
+
         ${
-          app.custom
-          ? `<button class="delete-btn"
-             onclick="removeCustomApp('${app.id}')">
-             Excluir
-             </button>`
-          : ""
+          app.sha256
+            ? `<div class="hash-box" title="SHA256">${escapeHtml(app.sha256)}</div>`
+            : ""
         }
 
-      </div>
+        <div class="actions">
+          <a
+            class="btn btn-primary"
+            href="${escapeAttr(safeWebUrl)}"
+            target="_blank"
+            rel="noopener noreferrer">
+            Abrir
+          </a>
 
-      <p>${escapeHtml(app.description)}</p>
-
-      ${
-        app.sha256
-        ? `<div class="hash-box">${escapeHtml(app.sha256)}</div>`
-        : ""
-      }
-
-      <div class="actions">
-
-      <a
-      class="btn btn-primary"
-      href="${app.webUrl}"
-      target="_blank"
-      rel="noopener noreferrer">
-      Abrir
-      </a>
-
-      ${
-      app.downloadUrl
-      ?
-      `<a
-      class="btn btn-secondary"
-      href="${app.downloadUrl}">
-      Download
-      </a>`
-      : ""
-      }
-
-      </div>
-
-    </article>
-    `;
-  });
+          ${
+            hasDownload
+              ? `<a
+                   class="btn btn-secondary"
+                   href="${escapeAttr(safeDownloadUrl)}"
+                   download
+                   rel="noopener noreferrer">
+                   Download
+                 </a>`
+              : ""
+          }
+        </div>
+      </article>
+      `;
+    })
+    .join("");
 }
 
-function exportConfig(){
+function getCleanAppsList() {
+  return apps.map(({ custom, ...rest }) => ({
+    ...rest,
+    custom: false
+  }));
+}
 
-  const output =
-    document.getElementById("code-output");
+function exportConfig() {
+  const output = document.getElementById("code-output");
+  const preview = document.getElementById("json-preview");
 
-  const preview =
-    document.getElementById("json-preview");
+  const cleanList = getCleanAppsList();
+  const jsonCode = "const defaultApps = " + JSON.stringify(cleanList, null, 2) + ";";
 
-  const cleanList =
-    apps.map(({custom,...rest})=>rest);
+  preview.value = jsonCode;
+  output.style.display = "block";
 
-  const jsonCode =
-    "const defaultApps = " +
-    JSON.stringify(cleanList,null,2)
-    + ";";
-
-  preview.value=jsonCode;
-
-  output.style.display="block";
-
-  if(navigator.clipboard &&
-     window.isSecureContext){
-
-      navigator.clipboard
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard
       .writeText(jsonCode)
-      .catch(()=>{});
+      .then(() => setStatus("JSON gerado e copiado para a área de transferência."))
+      .catch(() => setStatus("JSON gerado. Use o botão Copiar Código se necessário."));
+  } else {
+    setStatus("JSON gerado.");
   }
 }
 
-function copyJsonManual(){
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
-  const preview =
-    document.getElementById("json-preview");
+function buildUpdatedHtmlSource(cleanList) {
+  const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const replacementBlock =
+    "/* DEFAULT_APPS_START */\nconst defaultApps = " +
+    JSON.stringify(cleanList, null, 2) +
+    ";\n/* DEFAULT_APPS_END */";
 
-  preview.focus();
-  preview.select();
+  return fullHtml.replace(
+    /\/\* DEFAULT_APPS_START \*\/[\s\S]*?\/\* DEFAULT_APPS_END \*\//,
+    replacementBlock
+  );
+}
 
-  try{
-    document.execCommand("copy");
-    alert("Código copiado.");
+async function downloadLocalZip() {
+  const zipBtn = document.getElementById("zip-btn");
+  const cleanList = getCleanAppsList();
+
+  if (typeof JSZip === "undefined") {
+    const jsonBlob = new Blob([JSON.stringify(cleanList, null, 2)], {
+      type: "application/json;charset=utf-8"
+    });
+    triggerBlobDownload(jsonBlob, "apps.json");
+    setStatus("Biblioteca ZIP indisponível offline. Baixado apps.json diretamente.", true);
+    return;
   }
-  catch{
-    alert(
-      "Selecione o texto e pressione Ctrl+C."
+
+  zipBtn.disabled = true;
+  const originalLabel = zipBtn.textContent;
+  zipBtn.textContent = "⏳ Gerando ZIP...";
+
+  try {
+    const zip = new JSZip();
+    const updatedHtml = buildUpdatedHtmlSource(cleanList);
+    const jsonContent = JSON.stringify(cleanList, null, 2);
+    const readmeContent = [
+      "# Teobaldo Tech | Central de Apps",
+      "",
+      "Pacote local gerado pela Central de Apps.",
+      "",
+      "## Arquivos inclusos",
+      "- `index.html`: Página completa já com todos os projetos salvos em `defaultApps`.",
+      "- `apps.json`: Backup estruturado da lista de aplicativos.",
+      "",
+      "## Como usar",
+      "Abra o `index.html` no navegador ou publique a pasta no GitHub Pages, Netlify ou Vercel."
+    ].join("\n");
+
+    zip.file("index.html", updatedHtml);
+    zip.file("apps.json", jsonContent);
+    zip.file("README.md", readmeContent);
+
+    const blob = await zip.generateAsync({ type: "blob" });
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    triggerBlobDownload(blob, `teobaldo-tech-central-${dateStamp}.zip`);
+
+    setStatus(`ZIP local gerado com ${cleanList.length} projeto(s).`);
+  } catch {
+    setStatus("Erro ao gerar o arquivo ZIP local.", true);
+  } finally {
+    zipBtn.disabled = false;
+    zipBtn.textContent = originalLabel;
+  }
+}
+
+function copyJsonManual() {
+  const preview = document.getElementById("json-preview");
+  const text = preview.value;
+  if (!text) return;
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard
+      .writeText(text)
+      .then(() => setStatus("Código copiado para a área de transferência."))
+      .catch(() => fallbackCopy(preview));
+  } else {
+    fallbackCopy(preview);
+  }
+}
+
+function fallbackCopy(textarea) {
+  textarea.focus();
+  textarea.select();
+  try {
+    const ok = document.execCommand("copy");
+    setStatus(
+      ok ? "Código copiado." : "Selecione o texto e pressione Ctrl+C para copiar.",
+      !ok
     );
+  } catch {
+    setStatus("Selecione o texto e pressione Ctrl+C para copiar.", true);
   }
 }
 
 renderApps();
-
 </script>
 
 </body>
