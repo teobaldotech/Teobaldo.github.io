@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Teobaldo Tech | Central de Apps</title>
+
+<style>
+:root{
+  --bg:#0b0f19;
+  --surface:#131b2e;
+  --primary:#00e5ff;
+  --primary-dark:#00b8cc;
+  --danger:#ef4444;
+  --success:#10b981;
+  --text:#f1f5f9;
+  --text-muted:#94a3b8;
+  --border:#1e293b;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Segoe UI",sans-serif;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+}
+
+header{
+  padding:2rem;
+  text-align:center;
+  border-bottom:1px solid var(--border);
+}
+
+header h1{
+  color:var(--primary);
+}
+
+main{
+  max-width:1200px;
+  margin:auto;
+  padding:2rem;
+}
+
+.host-section{
+  background:var(--surface);
+  border:1px solid var(--primary);
+  border-radius:12px;
+  padding:1.5rem;
+  margin-bottom:2rem;
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:1rem;
+}
+
+.form-group{
+  display:flex;
+  flex-direction:column;
+  gap:.4rem;
+}
+
+input,
+textarea{
+  padding:.8rem;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:#090d16;
+  color:var(--text);
+}
+
+.btn{
+  padding:.8rem 1rem;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.btn-primary{
+  background:var(--primary);
+  color:#000;
+}
+
+.btn-secondary{
+  background:#1e293b;
+  color:white;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:1rem;
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:1rem;
+}
+
+.card-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:1rem;
+}
+
+.hash-box{
+  margin:.7rem 0;
+  padding:.5rem;
+  font-size:.8rem;
+  border-radius:6px;
+  background:#090d16;
+  word-break:break-all;
+}
+
+.actions{
+  display:flex;
+  gap:.5rem;
+  flex-wrap:wrap;
+}
+
+.delete-btn{
+  background:none;
+  border:none;
+  color:var(--danger);
+  cursor:pointer;
+}
+
+.code-output{
+  display:none;
+  margin-top:1rem;
+}
+
+#json-preview{
+  width:100%;
+  min-height:220px;
+  background:#090d16;
+  color:#34d399;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:1rem;
+  font-family:monospace;
+}
+
+footer{
+  margin-top:2rem;
+  border-top:1px solid var(--border);
+  padding:1.5rem;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Teobaldo Tech</h1>
+  <p>Central de Aplicativos, Sites e PWAs</p>
+</header>
+
+<main>
+
+<section class="host-section">
+
+<h2>Novo Projeto</h2>
+
+<form id="host-form">
+
+<div class="form-grid">
+
+<div class="form-group">
+<label>Nome</label>
+<input id="app-name" required>
+</div>
+
+<div class="form-group">
+<label>Versão</label>
+<input id="app-version" value="v1.0 • Web App">
+</div>
+
+<div class="form-group">
+<label>Ícone</label>
+<input id="app-icon" value="🌐">
+</div>
+
+</div>
+
+<div class="form-group">
+<label>Descrição</label>
+<textarea id="app-desc" required></textarea>
+</div>
+
+<div class="form-group">
+<label>URL</label>
+<input id="web-url" required>
+</div>
+
+<div class="form-group">
+<label>Download</label>
+<input id="download-url">
+</div>
+
+<div class="form-group">
+<label>SHA256</label>
+<input id="app-sha">
+</div>
+
+<br>
+
+<button class="btn btn-primary" type="submit">
+Publicar
+</button>
+
+<button
+type="button"
+class="btn btn-secondary"
+onclick="exportConfig()">
+Exportar JSON
+</button>
+
+</form>
+
+<div class="code-output" id="code-output">
+
+<h3>JSON Exportado</h3>
+
+<textarea
+id="json-preview"
+readonly></textarea>
+
+<br><br>
+
+<button
+type="button"
+class="btn btn-secondary"
+onclick="copyJsonManual()">
+📋 Copiar Código
+</button>
+
+</div>
+
+</section>
+
+<div id="app-grid" class="grid"></div>
+
+</main>
+
+<footer>
+
+<p>
+© 2026 Teobaldo Tech •
+<a
+href="https://github.com/teobaldotech"
+target="_blank"
+rel="noopener noreferrer">
+github.com/teobaldotech
+</a>
+</p>
+
+</footer>
+
+<script>
+
+const defaultApps = [
+{
+id:1,
+name:"Dispositivo Tech",
+version:"v1.0",
+icon:"💻",
+description:"Diagnóstico completo do sistema.",
+sha256:"",
+webUrl:"#",
+downloadUrl:"",
+custom:false
+}
+];
+
+function escapeHtml(text){
+  const div=document.createElement("div");
+  div.textContent=text;
+  return div.innerHTML;
+}
+
+let apps;
+
+try{
+  apps=JSON.parse(
+    localStorage.getItem("teobaldo_hosted_apps")
+  ) || [...defaultApps];
+}
+catch{
+  apps=[...defaultApps];
+}
+
+function saveApps(){
+  try{
+    localStorage.setItem(
+      "teobaldo_hosted_apps",
+      JSON.stringify(apps)
+    );
+  }
+  catch(err){
+    alert("Erro ao salvar.");
+  }
+}
+
+document
+.getElementById("host-form")
+.addEventListener("submit",addNewSite);
+
+function addNewSite(event){
+
+  event.preventDefault();
+
+  const webUrl =
+    document.getElementById("web-url")
+    .value.trim();
+
+  if(
+    !webUrl.startsWith("./") &&
+    !webUrl.startsWith("http://") &&
+    !webUrl.startsWith("https://")
+  ){
+    alert("URL inválida.");
+    return;
+  }
+
+  const newEntry = {
+
+    id: crypto.randomUUID(),
+
+    name:
+      document.getElementById("app-name")
+      .value.trim(),
+
+    version:
+      document.getElementById("app-version")
+      .value.trim(),
+
+    icon:
+      document.getElementById("app-icon")
+      .value.trim() || "🌐",
+
+    description:
+      document.getElementById("app-desc")
+      .value.trim(),
+
+    sha256:
+      document.getElementById("app-sha")
+      .value.trim(),
+
+    webUrl,
+
+    downloadUrl:
+      document.getElementById("download-url")
+      .value.trim(),
+
+    custom:true
+  };
+
+  apps.unshift(newEntry);
+
+  saveApps();
+
+  renderApps();
+
+  event.target.reset();
+
+  document.getElementById("app-icon").value="🌐";
+  document.getElementById("app-version").value=
+  "v1.0 • Web App";
+}
+
+function removeCustomApp(id){
+
+  apps=apps.filter(app => {
+
+    if(app.id===id && app.custom){
+      return false;
+    }
+
+    return true;
+  });
+
+  saveApps();
+
+  renderApps();
+}
+
+function renderApps(){
+
+  const grid =
+    document.getElementById("app-grid");
+
+  grid.innerHTML="";
+
+  apps.forEach(app=>{
+
+    grid.innerHTML += `
+    <article class="card">
+
+      <div class="card-header">
+
+        <div>
+          <strong>${escapeHtml(app.icon)} ${escapeHtml(app.name)}</strong><br>
+          <small>${escapeHtml(app.version)}</small>
+        </div>
+
+        ${
+          app.custom
+          ? `<button class="delete-btn"
+             onclick="removeCustomApp('${app.id}')">
+             Excluir
+             </button>`
+          : ""
+        }
+
+      </div>
+
+      <p>${escapeHtml(app.description)}</p>
+
+      ${
+        app.sha256
+        ? `<div class="hash-box">${escapeHtml(app.sha256)}</div>`
+        : ""
+      }
+
+      <div class="actions">
+
+      <a
+      class="btn btn-primary"
+      href="${app.webUrl}"
+      target="_blank"
+      rel="noopener noreferrer">
+      Abrir
+      </a>
+
+      ${
+      app.downloadUrl
+      ?
+      `<a
+      class="btn btn-secondary"
+      href="${app.downloadUrl}">
+      Download
+      </a>`
+      : ""
+      }
+
+      </div>
+
+    </article>
+    `;
+  });
+}
+
+function exportConfig(){
+
+  const output =
+    document.getElementById("code-output");
+
+  const preview =
+    document.getElementById("json-preview");
+
+  const cleanList =
+    apps.map(({custom,...rest})=>rest);
+
+  const jsonCode =
+    "const defaultApps = " +
+    JSON.stringify(cleanList,null,2)
+    + ";";
+
+  preview.value=jsonCode;
+
+  output.style.display="block";
+
+  if(navigator.clipboard &&
+     window.isSecureContext){
+
+      navigator.clipboard
+      .writeText(jsonCode)
+      .catch(()=>{});
+  }
+}
+
+function copyJsonManual(){
+
+  const preview =
+    document.getElementById("json-preview");
+
+  preview.focus();
+  preview.select();
+
+  try{
+    document.execCommand("copy");
+    alert("Código copiado.");
+  }
+  catch{
+    alert(
+      "Selecione o texto e pressione Ctrl+C."
+    );
+  }
+}
+
+renderApps();
+
+</script>
+
+</body>
+</html>
